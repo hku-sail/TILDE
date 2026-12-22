@@ -1,208 +1,256 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models</title>
+  <meta name="description"
+    content="TILDE transfers closed-loop manipulation capabilities from Embodied Foundation Models to student policies without robot action pretraining, improving performance up to 4.1× over behavior cloning.">
   <meta name="keywords"
     content="TILDE, AutoDAgger, Embodied Foundation Models, Policy Distillation, Vision-Language-Action, Robotics, Imitation Learning">
+  <link rel="canonical" href="https://hku-sail.github.io/TILDE/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TILDE">
   <meta property="og:title" content="TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models">
   <meta property="og:description"
     content="Teacher-in-the-loop distillation with autonomous recovery-data collection for robot learning.">
-  <meta property="og:type" content="website">
   <meta property="og:url" content="https://hku-sail.github.io/TILDE/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://hku-sail.github.io/TILDE/static/images/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models">
   <meta name="twitter:description"
     content="Teacher-in-the-loop distillation with autonomous recovery-data collection for robot learning.">
-
-  <title>TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models</title>
+  <meta name="twitter:image" content="https://hku-sail.github.io/TILDE/static/images/teaser.png">
   <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23283752'/%3E%3Ctext x='50' y='67' text-anchor='middle' font-family='sans-serif' font-size='78' fill='white'%3E~%3C/text%3E%3C/svg%3E">
-  <link rel="canonical" href="https://hku-sail.github.io/TILDE/">
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css?v=20261018-cleanup-27">
-  <script defer src="static/js/index.js?v=20261018-cleanup-27"></script>
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231d1d1f'/%3E%3Ctext x='50' y='69' text-anchor='middle' font-family='sans-serif' font-size='78' fill='white'%3E~%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="static/css/index.css?v=2">
+  <script>document.documentElement.classList.add("js")</script>
+  <script src="static/js/index.js?v=2" defer
+    onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
-  <header class="hero hero-top">
-    <div class="hero-body">
-      <div class="container is-max-desktop has-text-centered">
-        <h1 class="title is-1 publication-title"><span class="project-name">TILDE</span>: Teacher-in-the-Loop
-          Distillation from Embodied Foundation Models</h1>
-        <div class="is-size-5 publication-authors">
-          <span class="author-block"><a href="https://innovator-zero.github.io/" target="_blank"
-              rel="noopener noreferrer">Yuxiang Lu</a><sup>*</sup>,</span>
-          <span class="author-block"><a href="https://www.linkedin.com/in/yantong-liu-10aa7734b/" target="_blank"
-              rel="noopener noreferrer">Yantong Liu</a><sup>*</sup>,</span>
-          <span class="author-block"><a href="https://scholar.google.com/citations?user=aoqtBAsAAAAJ&amp;hl=en"
-              target="_blank" rel="noopener noreferrer">Jinghua Hou</a>,</span>
-          <span class="author-block"><a href="https://www.linkedin.com/in/xueli-sun-69b9182b6/" target="_blank"
-              rel="noopener noreferrer">Xueli Sun</a>,</span>
-          <span class="author-block"><a href="https://hanruihua.github.io/" target="_blank"
-              rel="noopener noreferrer">Ruihua Han</a>,</span>
-          <span class="author-block"><a href="https://happinesslz.github.io/" target="_blank"
-              rel="noopener noreferrer">Zhe Liu</a>,</span>
-          <span class="author-block"><a href="https://i.cs.hku.hk/~hszhao/" target="_blank"
-              rel="noopener noreferrer">Hengshuang Zhao</a></span>
-        </div>
-        <p class="is-size-5 publication-affiliations">The University of Hong Kong</p>
-        <p class="author-note"><sup>*</sup> Equal contribution</p>
-        <div class="publication-links">
-          <a href="https://arxiv.org/abs/2610.25376" target="_blank" rel="noopener noreferrer"
-            class="button is-rounded is-dark">
-            <span class="icon" aria-hidden="true">
-              <!-- arXiv mark from Simple Icons (CC0): https://github.com/simple-icons/simple-icons/blob/develop/icons/arxiv.svg -->
-              <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" focusable="false">
-                <path
-                  d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z">
-                </path>
-              </svg>
-            </span>
-            <span>arXiv</span>
-            </button>
+  <a class="skip" href="#main">Skip to content</a>
 
-            <a href="https://github.com/hku-sail/TILDE" target="_blank" rel="noopener noreferrer"
-              class="button is-rounded is-dark">
-              <span class="icon" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor">
-                  <path
-                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                </svg>
-              </span>
-              <span>Code</span>
-            </a>
-        </div>
+  <!-- FLOATING GLASS NAV -->
+  <nav class="nav" aria-label="TILDE">
+    <a class="nav-title" href="https://sail.ai.hku.hk/" target="_blank" rel="noopener noreferrer">HKU SAIL</a>
+    <div class="explore">
+      <button class="pill out" id="exploreBtn" type="button" aria-expanded="false"
+        aria-controls="exploreMenu">Explore</button>
+      <div class="explore-menu" id="exploreMenu" hidden>
+        <a href="#abstract">Abstract</a>
+        <a href="#motivation">Motivation</a>
+        <a href="#method">Method</a>
+        <a href="#experiments">Real-world Experiments</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#scalability">Scaling &amp; Efficiency</a>
+        <a href="#cross-architecture">Cross-architecture</a>
+        <a href="#execution-manager">Execution Manager</a>
+        <a href="#cite">Citation</a>
       </div>
     </div>
-  </header>
+    <a class="pill out hide-sm" href="https://arxiv.org/abs/2610.25376" target="_blank"
+      rel="noopener noreferrer">Paper</a>
+    <a class="pill out hide-sm" href="https://github.com/hku-sail/TILDE" target="_blank"
+      rel="noopener noreferrer">Code</a>
+    <a class="pill solid" href="static/videos/Demo.mp4" data-film>Watch demo</a>
+  </nav>
 
-  <main id="main-content">
-    <section class="hero teaser" aria-label="Overview">
-      <div class="container is-max-desktop">
-        <div class="hero-body">
-          <p class="subtitle teaser-summary">
-            Can we transfer the capabilities of pretrained embodied foundation models without repeating expensive action
-            pretraining?
-            <strong>TILDE</strong> addresses this challenge by distilling teacher knowledge across
-            <strong>demonstrations,
-              student-induced rollouts, and teacher-executed recovery trajectories.</strong> At its core,
-            <strong>AutoDAgger enables
-              autonomous data collection</strong> by monitoring student execution and triggering teacher intervention,
-            efficiently gathering recovery experience without human monitoring or manual control.
-          </p>
-          <div class="highlight-grid">
-            <div class="highlight-card"><strong>Up to 4.1×</strong><span>Performance over behavior cloning baseline
-                <br>across
-                real-world experiments</span></div>
-            <div class="highlight-card"><strong>2.2-2.6×</strong><span>Faster recovery-data collection than<br>
-                human-in-the-loop takeover</span></div>
-          </div>
+  <main id="main">
+
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="wrap-mid">
+        <h1 class="hx hero-hx rv"><span class="title-accent">TILDE</span>: Teacher-in-the-Loop Distillation <br>from
+          Embodied Foundation Models</h1>
+        <div class="hero-authors rv">
+          <a href="https://innovator-zero.github.io/" target="_blank" rel="noopener noreferrer">Yuxiang
+            Lu</a><sup>*</sup>,
+          <a href="https://www.linkedin.com/in/yantong-liu-10aa7734b/" target="_blank" rel="noopener noreferrer">Yantong
+            Liu</a><sup>*</sup>,
+          <a href="https://scholar.google.com/citations?user=aoqtBAsAAAAJ&amp;hl=en" target="_blank"
+            rel="noopener noreferrer">Jinghua Hou</a>,
+          <a href="https://www.linkedin.com/in/xueli-sun-69b9182b6/" target="_blank" rel="noopener noreferrer">Xueli
+            Sun</a>,
+          <a href="https://hanruihua.github.io/" target="_blank" rel="noopener noreferrer">Ruihua Han</a>,
+          <a href="https://happinesslz.github.io/" target="_blank" rel="noopener noreferrer">Zhe Liu</a>,
+          <a href="https://i.cs.hku.hk/~hszhao/" target="_blank" rel="noopener noreferrer">Hengshuang
+            Zhao</a><sup>†</sup>
         </div>
+        <p class="hero-affil rv">The University of Hong Kong</p>
+        <p class="hero-note rv"><sup>*</sup>Equal contribution &nbsp;·&nbsp; <sup>†</sup>Corresponding author</p>
+        <div class="hero-links rv">
+          <a class="hero-btn" href="https://arxiv.org/abs/2610.25376" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor"
+                d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z" />
+            </svg>
+            <span>arXiv</span>
+          </a>
+          <a class="hero-btn" href="https://github.com/hku-sail/TILDE" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path fill="currentColor"
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+            <span>Code</span>
+          </a>
+        </div>
+        <p class="hero-sub rv">
+          Can we transfer the capabilities of pretrained embodied foundation models without repeating expensive action
+          pretraining?
+          <b>TILDE</b> addresses this challenge by distilling teacher knowledge across <b>demonstrations,
+            student-induced rollouts, and teacher-executed recovery trajectories.</b> At its core, <b>AutoDAgger enables
+            autonomous data collection</b> by monitoring student execution and triggering teacher intervention,
+          efficiently gathering recovery experience without human monitoring or manual control.
+        </p>
       </div>
-    </section>
 
-    <section class="section demo-section" aria-label="Overview video">
-      <div class="container is-max-desktop">
-        <figure class="paper-figure">
-          <video class="demo-video" controls muted loop playsinline preload="metadata" aria-label="Overview video">
+      <div class="wrap-mid hero-stage rv">
+        <div class="hero-video-card">
+          <video id="heroDemoVideo" class="hero-video" controls playsinline preload="metadata"
+            poster="static/images/posters/demo.jpg" aria-label="TILDE overview video">
             <source src="static/videos/Demo.mp4" type="video/mp4">
             Your browser does not support HTML video.
           </video>
-
-        </figure>
-      </div>
-    </section>
-
-    <section class="section abstract-section" id="abstract">
-      <div class="container is-max-desktop">
-        <div class="abstract-card">
-          <h2 class="title is-3 has-text-centered">Abstract</h2>
-          <div class="content">
-            <p>Large-scale action pretraining equips Embodied Foundation Models (EFMs) with strong manipulation
-              capabilities, with particular strengths in generalization and closed-loop robustness, but reproducing such
-              pretraining requires substantial robot data and computation. To transfer these capabilities from
-              pretrained EFMs to policies without action pretraining, we introduce TILDE
-              (<strong>T</strong>eacher-<strong>I</strong>n-the-<strong>L</strong>oop <strong>D</strong>istillation from
-              <strong>E</strong>FMs), which synergizes
-              on-policy distillation at student-induced states with
-              learning from teacher-executed recovery trajectories. We further propose AutoDAgger, an
-              autonomous data aggregation pipeline in which a robotic reward model is utilized to monitor task
-              progress and trigger teacher intervention, thereby collecting recovery experience without human monitoring
-              or manual control.
-              AutoDAgger accelerates recovery-trajectory collection by more than 2× compared with the
-              human-in-the-loop method. By unifying learning from demonstrations, on-policy teacher supervision, and
-              teacher's corrective behavior, TILDE improves task performance by up to 4.1× over
-              behavior cloning across three real-world tasks and supports effective cross-architecture distillation.
-            </p>
+          <button class="hero-cinema-btn" type="button" data-film
+            aria-label="Open overview video in full-screen theater">
+            <svg viewBox="0 0 18 18" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+              <path d="M7.3 5.9v6.2l4.9-3.1z" fill="currentColor" />
+            </svg>
+            <span>Theater view</span>
+          </button>
+        </div>
+        <div class="stat-strip rv">
+          <div class="stat-pill">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3 17l6-6 4 4 8-8" />
+                <path d="M15 7h6v6" />
+              </svg>
+            </span>
+            <div class="stat-copy">
+              <span class="stat-val">Up to 4.1×</span>
+              <span class="stat-label">Real-world performance gain over BC baseline</span>
+            </div>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+              </svg>
+            </span>
+            <div class="stat-copy">
+              <span class="stat-val">2.2–2.6×</span>
+              <span class="stat-label">Faster recovery-data collection than human-in-the-loop</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="motivation">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3">Why Distillation Needs Recovery Experience?</h2>
-        <figure class="paper-figure motivation-figure">
-          <img src="static/images/teaser.png"
-            alt="Action-pretraining comparisons and the three data distributions used by TILDE"
-            class="responsive-figure" width="2909" height="1494" loading="lazy" decoding="async">
-        </figure>
-        <div class="content">
-          <p>Policies without large-scale action pretraining ("w/o PT" & VLA-Adapter-Pro) can perform competitively on
-            standard benchmarks (LIBERO-Spatial & Object), yet
-            larger gaps emerge on long-horizon tasks (LIBERO-10), under visual and robot-initial-state perturbations
-            (LIBERO-Plus), and on the
-            real-world task. Transferring a teacher's capabilities requires supervision at the states a student actually
-            encounters during closed-loop execution.</p>
+    <!-- ABSTRACT -->
+    <section class="sec band" id="abstract">
+      <div class="wrap-copy story-head">
+        <h2 class="hl-head rv">Abstract</h2>
+      </div>
+      <div class="wrap-mid rv">
+        <div class="apple-card abstract-body">
+          <p>
+            Large-scale action pretraining equips Embodied Foundation Models (EFMs) with strong manipulation
+            capabilities, including generalization and closed-loop robustness, but requires substantial robot data and
+            computation. We introduce <b>TILDE</b> (<b>T</b>eacher-<b>I</b>n-the-<b>L</b>oop <b>D</b>istillation from
+            <b>E</b>FMs), a framework that transfers these capabilities to student policies without robot action
+            pretraining. TILDE combines teacher supervision at student-visited states with learning from
+            teacher-executed recovery trajectories, complementing offline human demonstrations. This exposes the student
+            to both corrective action targets and the subsequent states reached during teacher recovery. To collect this
+            experience, we propose <b>AutoDAgger</b>, an autonomous data aggregation pipeline that uses a robotic reward
+            model to monitor task progress and an execution manager to trigger teacher takeover. By automating
+            monitoring and intervention, AutoDAgger improves collection throughput while reducing reliance on human
+            oversight and teleoperation. Experiments on real-world manipulation tasks and LIBERO benchmark demonstrate
+            significantly improved student performance and effective cross-architecture transfer.
+          </p>
         </div>
-        <div class="comparison-grid">
-          <article class="comparison-card">
+      </div>
+    </section>
+
+    <!-- MOTIVATION -->
+    <section class="sec" id="motivation">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">Why distillation needs recovery experience?</h2>
+        <p class="lede rv">
+          Policies without large-scale action pretraining ("w/o PT" &amp; VLA-Adapter-Pro) can perform competitively on
+          standard benchmarks (LIBERO-Spatial &amp; Object), yet larger gaps emerge on long-horizon tasks (LIBERO-10),
+          under visual and robot-initial-state perturbations (LIBERO-Plus), and on the real-world task. <b>Transferring
+            a teacher's capabilities requires supervision at the states a student actually encounters during closed-loop
+            execution.</b>
+        </p>
+      </div>
+
+      <div class="wrap figure-block rv">
+        <figure class="figure-frame">
+          <img src="static/images/teaser.png"
+            alt="Action-pretraining comparisons across LIBERO, LIBERO-Plus, and real-world tasks, and comparison of Offline Distillation, On-Policy Distillation, Human-in-the-loop, and TILDE"
+            width="5979" height="2438" loading="lazy" decoding="async">
+        </figure>
+      </div>
+
+      <div class="wrap-mid rv">
+        <div class="paradigm-grid">
+          <article class="paradigm-card">
+            <span class="paradigm-tag">a</span>
             <h3>Offline distillation</h3>
-            <p>Teacher supervision is restricted to the demonstration distribution, leading
-              to distribution mismatch during student execution.</p>
+            <p>Teacher supervision is restricted to the demonstration distribution, leading to distribution mismatch
+              during student execution.</p>
           </article>
-          <article class="comparison-card">
+          <article class="paradigm-card">
+            <span class="paradigm-tag">b</span>
             <h3>On-policy distillation</h3>
             <p>The teacher labels student-induced states, but its corrections are not executed, leaving subsequent
               recovery states unobserved.</p>
           </article>
-          <article class="comparison-card">
+          <article class="paradigm-card">
+            <span class="paradigm-tag">c</span>
             <h3>Human-in-the-loop</h3>
             <p>Human monitoring and teleoperated takeover collect recovery trajectories, with coverage limited by human
               supervision bandwidth.</p>
           </article>
-          <article class="comparison-card is-highlighted">
-            <h3>TILDE</h3>
-            <p>Our method jointly learns from demonstration,
-              student-induced rollout, and failure recovery distributions, with AutoDAgger
-              automating progress monitoring and teacher intervention for efficient
-              data collection.</p>
+          <article class="paradigm-card is-highlighted">
+            <span class="paradigm-tag">d</span>
+            <h3>TILDE (Ours)</h3>
+            <p>Our method jointly learns from demonstration, student-induced rollout, and failure recovery
+              distributions, with AutoDAgger automating progress monitoring and teacher intervention for efficient data
+              collection.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section section-tinted" id="method">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3">Teacher-in-the-Loop Distillation</h2>
-        <div class="content">
-          <p>A teacher is finetuned from a pretrained EFM on human demonstrations and then frozen. The student starts
-            from a pretrained backbone but receives <strong>no robot action pretraining</strong>. After initial
-            behavior-cloning training, AutoDAgger collects student rollouts and teacher recoveries; the student is then
-            trained on the aggregated data.</p>
-        </div>
-        <h3 class="subtitle is-4 section-subtitle-spaced">AutoDAgger: Autonomous Monitoring and Intervention</h3>
-        <figure class="paper-figure">
-          <img src="static/images/autodagger.png"
-            alt="AutoDAgger monitors progress, triggers teacher intervention, and records successful recovery trajectories"
-            class="responsive-figure" width="3478" height="1192" loading="lazy" decoding="async">
-        </figure>
-        <div class="content section-copy">
+    <!-- METHOD & AUTODAGGER -->
+    <section class="sec band" id="method">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">Teacher-in-the-Loop Distillation</h2>
+        <p class="lede rv">
+          A teacher is finetuned from a pretrained EFM on human demonstrations and then frozen. The student starts from
+          a pretrained backbone but receives <b>no robot action pretraining</b>. After initial behavior-cloning
+          training, AutoDAgger collects student rollouts and teacher recoveries; the student is then trained on the
+          aggregated data.
+        </p>
+      </div>
+
+      <!-- AutoDAgger Pipeline Figure -->
+      <div class="wrap-mid sub-block rv">
+        <div class="sub-head">
+          <h3>AutoDAgger: Autonomous Monitoring and Intervention</h3>
           <p>
             AutoDAgger uses an off-the-shelf robotic reward model to track task progress and estimate success
             probability during student execution. When progress stalls before task completion, the EFM teacher takes
@@ -210,15 +258,29 @@
             student rollouts, enabling autonomous correction-data collection without human monitoring or intervention.
           </p>
         </div>
+        <figure class="figure-frame figure-frame-on-band">
+          <img src="static/images/autodagger.png"
+            alt="AutoDAgger monitors progress, triggers teacher intervention, and records successful recovery trajectories"
+            width="5216" height="1788" loading="lazy" decoding="async">
+        </figure>
+      </div>
+
+      <!-- Interactive AutoDAgger State Machine Explorer -->
+      <div class="wrap-mid sub-block rv">
         <div class="autodagger-demo" data-autodagger-demo data-scenario="teacher-success"
           aria-labelledby="autodagger-demo-title">
           <div class="autodagger-demo-header">
-            <h4 class="autodagger-demo-title" id="autodagger-demo-title">AutoDAgger Execution and Outcomes</h4>
-            <div class="autodagger-scenarios" role="group" aria-label="Select an AutoDAgger outcome">
-              <button type="button" data-autodagger-scenario="student-success">Student Success</button>
-              <button type="button" data-autodagger-scenario="teacher-success" class="is-active">Teacher
+            <div>
+              <p class="card-eyebrow">Interactive Pipeline</p>
+              <h4 class="autodagger-demo-title" id="autodagger-demo-title">AutoDAgger Execution and Outcomes</h4>
+            </div>
+            <div class="fseg autodagger-scenarios" role="group" aria-label="Select an AutoDAgger outcome">
+              <button type="button" data-autodagger-scenario="student-success" aria-pressed="false">Student
                 Success</button>
-              <button type="button" data-autodagger-scenario="teacher-failure">Teacher Failure</button>
+              <button type="button" data-autodagger-scenario="teacher-success" class="is-active"
+                aria-pressed="true">Teacher Success</button>
+              <button type="button" data-autodagger-scenario="teacher-failure" aria-pressed="false">Teacher
+                Failure</button>
             </div>
           </div>
 
@@ -227,7 +289,7 @@
               <defs>
                 <marker id="autodagger-arrow" viewBox="0 0 4 4" markerWidth="4" markerHeight="4" refX="3.5" refY="2"
                   markerUnits="strokeWidth" orient="auto">
-                  <path d="M .5 .5 L 3.5 2 L .5 3.5" fill="none" stroke="#5e7f9f" stroke-width="1"></path>
+                  <path d="M .5 .5 L 3.5 2 L .5 3.5" fill="none" stroke="#6e6e73" stroke-width="1"></path>
                 </marker>
               </defs>
             </svg>
@@ -261,11 +323,10 @@
               aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none">
                 <path d="M 0 5 H 100"></path>
               </svg></div>
-            <div class="autodagger-link" data-ad-link="student-manager-teacher" aria-hidden="true">
-              <svg focusable="false" aria-hidden="true">
+            <div class="autodagger-link" data-ad-link="student-manager-teacher" aria-hidden="true"><svg
+                focusable="false" aria-hidden="true">
                 <path data-ad-takeover-path></path>
-              </svg>
-            </div>
+              </svg></div>
             <div class="autodagger-node autodagger-teacher" data-ad-node="teacher">
               <span class="autodagger-node-icon" aria-hidden="true">T</span>
               <span class="autodagger-node-copy"><strong>Teacher Policy</strong><small
@@ -311,7 +372,7 @@
           <div class="autodagger-trajectory" aria-label="Trajectory outcome">
             <div class="autodagger-trajectory-heading">
               <strong>Episode Trajectory</strong>
-              <span data-ad-trajectory-result>Collected for training</span>
+              <span data-ad-trajectory-result>Saved for training</span>
             </div>
             <div class="autodagger-frame-strip" data-ad-frame-strip aria-hidden="true"></div>
             <div class="autodagger-trajectory-legend">
@@ -321,170 +382,267 @@
             </div>
           </div>
         </div>
-        <div class="task-video-showcase media-carousel" id="autodagger-videos" data-carousel role="region"
-          aria-roledescription="carousel" aria-label="AutoDAgger recovery videos" tabindex="0">
-          <div class="carousel-viewport" id="autodagger-video-viewport">
-            <div class="carousel-track">
-              <article class="carousel-slide task-video-card is-active" id="autodagger-video-slide-0" role="group"
-                aria-roledescription="slide" aria-label="1 of 3: Fold Dishcloth">
-                <h4>Fold Dishcloth</h4>
-                <div class="task-video-frame autodagger-video-frame">
-                  <video class="task-showcase-video" muted autoplay loop playsinline preload="metadata" data-autoplay
-                    aria-label="Fold Dishcloth AutoDAgger recovery video">
-                    <source src="static/videos/ad_dishcloth.mp4" type="video/mp4">
-                    Your browser does not support HTML video.
-                  </video>
-                </div>
-              </article>
-              <article class="carousel-slide task-video-card" id="autodagger-video-slide-1" role="group"
-                aria-roledescription="slide" aria-label="2 of 3: Pick Pen">
-                <h4>Pick Pen</h4>
-                <div class="task-video-frame autodagger-video-frame">
-                  <video class="task-showcase-video" muted autoplay loop playsinline preload="metadata" data-autoplay
-                    aria-label="Pick Pen AutoDAgger recovery video">
-                    <source src="static/videos/ad_pen.mp4" type="video/mp4">
-                    Your browser does not support HTML video.
-                  </video>
-                </div>
-              </article>
-              <article class="carousel-slide task-video-card" id="autodagger-video-slide-2" role="group"
-                aria-roledescription="slide" aria-label="3 of 3: Pick Beverage">
-                <h4>Pick Beverage</h4>
-                <div class="task-video-frame autodagger-video-frame">
-                  <video class="task-showcase-video" muted autoplay loop playsinline preload="metadata" data-autoplay
-                    aria-label="Pick Beverage AutoDAgger recovery video">
-                    <source src="static/videos/ad_beverage.mp4" type="video/mp4">
-                    Your browser does not support HTML video.
-                  </video>
-                </div>
-              </article>
+      </div>
+
+      <!-- AutoDAgger Live Collection Videos -->
+      <div class="wrap-mid sub-block rv">
+        <div class="video-switcher" data-video-switcher="autodagger">
+          <div class="switcher-head">
+            <div>
+              <p class="card-eyebrow">Autonomous Collection in Action</p>
+              <h4>Live AutoDAgger Monitoring &amp; Takeover</h4>
+            </div>
+            <div class="fseg" role="group" aria-label="Select AutoDAgger task video">
+              <button type="button" data-video-tab="0" aria-pressed="true">Fold Dishcloth</button>
+              <button type="button" data-video-tab="1" aria-pressed="false">Pick Pen</button>
+              <button type="button" data-video-tab="2" aria-pressed="false">Pick Beverage</button>
             </div>
           </div>
-          <div class="carousel-controls" role="group" aria-label="AutoDAgger video navigation">
-            <button class="carousel-arrow" type="button" data-carousel-prev aria-label="Previous AutoDAgger video"
-              aria-controls="autodagger-video-viewport" disabled>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                aria-hidden="true">
-                <path d="m14 6-6 6 6 6"></path>
-              </svg>
-            </button>
-            <div class="carousel-dots">
-              <button class="carousel-dot is-active" type="button" data-slide="0"
-                aria-label="Show Fold Dishcloth AutoDAgger video" aria-controls="autodagger-video-slide-0"
-                aria-pressed="true"></button>
-              <button class="carousel-dot" type="button" data-slide="1" aria-label="Show Pick Pen AutoDAgger video"
-                aria-controls="autodagger-video-slide-1" aria-pressed="false"></button>
-              <button class="carousel-dot" type="button" data-slide="2" aria-label="Show Pick Beverage AutoDAgger video"
-                aria-controls="autodagger-video-slide-2" aria-pressed="false"></button>
-            </div>
-            <button class="carousel-arrow" type="button" data-carousel-next aria-label="Next AutoDAgger video"
-              aria-controls="autodagger-video-viewport">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                aria-hidden="true">
-                <path d="m10 6 6 6-6 6"></path>
+          <div class="switcher-stage ratio-16-9">
+            <video class="switcher-video is-active" data-video-panel="0" muted loop playsinline preload="metadata"
+              poster="static/images/posters/ad_dishcloth.jpg" aria-label="Fold Dishcloth AutoDAgger recovery video">
+              <source src="static/videos/ad_dishcloth.mp4" type="video/mp4">
+            </video>
+            <video class="switcher-video" data-video-panel="1" muted loop playsinline preload="metadata"
+              poster="static/images/posters/ad_pen.jpg" aria-label="Pick Pen AutoDAgger recovery video">
+              <source src="static/videos/ad_pen.mp4" type="video/mp4">
+            </video>
+            <video class="switcher-video" data-video-panel="2" muted loop playsinline preload="metadata"
+              poster="static/images/posters/ad_beverage.jpg" aria-label="Pick Beverage AutoDAgger recovery video">
+              <source src="static/videos/ad_beverage.mp4" type="video/mp4">
+            </video>
+            <button class="vbtn switcher-play" type="button" data-switcher-play aria-label="Pause video">
+              <svg viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M4 2.5h3.4v13H4zM10.6 2.5H14v13h-3.4z" fill="currentColor" />
               </svg>
             </button>
           </div>
         </div>
-        <h3 class="subtitle is-4 section-subtitle-spaced">Distillation: Learning from Three Distributions</h3>
-        <div class="content">
-          <p>TILDE learns from three complementary sources: offline demonstrations, states visited during student
-            rollouts, and teacher
-            recovery trajectories. Demonstration and recovery samples combine imitation of recorded actions with
-            teacher distillation, while student-rollout states use teacher supervision only. Distillation operates in
-            the action space, transferring corrective and recovery behaviors without requiring matching teacher and
-            student architectures or intermediate representations.</p>
+      </div>
+
+      <!-- Distillation: Three Distributions -->
+      <div class="wrap-mid sub-block rv">
+        <div class="sub-head">
+          <h3>Distillation: Learning from Three Distributions</h3>
+          <p>
+            TILDE learns from three complementary sources: offline demonstrations, states visited during student
+            rollouts, and teacher recovery trajectories. Demonstration and recovery samples combine imitation of
+            recorded actions with teacher distillation, while student-rollout states use teacher supervision only.
+            Distillation operates in the action space, transferring corrective and recovery behaviors without requiring
+            matching teacher and student architectures or intermediate representations.
+          </p>
+        </div>
+        <div class="distill-grid">
+          <article class="distill-card">
+            <span class="distill-badge">D<sub>Demo</sub> · BC + KD</span>
+            <h4>Offline Demonstrations</h4>
+            <p>Grounds the student in in-domain human expert behavior by combining recorded action cloning with teacher
+              action targets.</p>
+          </article>
+          <article class="distill-card">
+            <span class="distill-badge is-blue">D<sub>Roll</sub> · KD Only</span>
+            <h4>Student Rollouts</h4>
+            <p>Provides dense on-policy teacher supervision at student-induced states without imitating imperfect
+              student actions.</p>
+          </article>
+          <article class="distill-card">
+            <span class="distill-badge is-green">D<sub>Rec</sub> · BC + KD</span>
+            <h4>Teacher Recovery</h4>
+            <p>Exposes the student to multi-step states reached during recovery, supervising how to return from
+              off-nominal states to success.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="experiments">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3">Real-World Experiments</h2>
-        <div class="task-video-showcase media-carousel" data-carousel role="region" aria-roledescription="carousel"
-          aria-label="Real-world task videos" tabindex="0">
-          <div class="carousel-viewport" id="task-video-viewport">
-            <div class="carousel-track">
-              <article class="carousel-slide task-video-card is-active" id="task-video-slide-0" role="group"
-                aria-roledescription="slide" aria-label="1 of 3: Fold Dishcloth">
-                <h3>Fold Dishcloth</h3>
-                <div class="task-video-frame">
-                  <video class="task-showcase-video" muted autoplay loop playsinline preload="metadata" data-autoplay
-                    aria-label="Fold Dishcloth task video">
-                    <source src="static/videos/dishcloth.mp4" type="video/mp4">
-                    Your browser does not support HTML video.
-                  </video>
-                </div>
-              </article>
-              <article class="carousel-slide task-video-card" id="task-video-slide-1" role="group"
-                aria-roledescription="slide" aria-label="2 of 3: Pick Pen">
-                <h3>Pick Pen</h3>
-                <div class="task-video-frame">
-                  <video class="task-showcase-video" muted autoplay loop playsinline preload="metadata" data-autoplay
-                    aria-label="Pick Pen task video">
-                    <source src="static/videos/pen.mp4" type="video/mp4">
-                    Your browser does not support HTML video.
-                  </video>
-                </div>
-              </article>
-              <article class="carousel-slide task-video-card" id="task-video-slide-2" role="group"
-                aria-roledescription="slide" aria-label="3 of 3: Pick Beverage">
-                <h3>Pick Beverage</h3>
-                <div class="task-video-frame">
-                  <video class="task-showcase-video" muted autoplay loop playsinline preload="metadata" data-autoplay
-                    aria-label="Pick Beverage task video">
-                    <source src="static/videos/beverage.mp4" type="video/mp4">
-                    Your browser does not support HTML video.
-                  </video>
-                </div>
-              </article>
+    <!-- REAL-WORLD EXPERIMENTS -->
+    <section class="sec clip" id="experiments">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">Real-world Experiments</h2>
+        <p class="lede rv">
+          Evaluated on 7-DoF AgileX PiperX robot arms across deformable manipulation, precision grasping, and object
+          relocation. <b>TILDE outperforms every evaluated student baseline across all three tasks and narrows the gap
+            to the pretrained teacher.</b>
+        </p>
+      </div>
+
+      <!-- Device-framed Side-by-Side Task Rollouts -->
+      <div class="frame-wrap rv">
+        <div class="frame" id="frame">
+          <div class="video-switcher video-switcher-framed" data-video-switcher="realworld">
+            <div class="switcher-stage ratio-8-3">
+              <video class="switcher-video is-active" data-video-panel="0" muted loop playsinline preload="metadata"
+                poster="static/images/posters/dishcloth.jpg" aria-label="Fold Dishcloth: TILDE vs BC Baseline">
+                <source src="static/videos/dishcloth.mp4" type="video/mp4">
+              </video>
+              <video class="switcher-video" data-video-panel="1" muted loop playsinline preload="metadata"
+                poster="static/images/posters/pen.jpg" aria-label="Pick Pen: TILDE vs BC Baseline">
+                <source src="static/videos/pen.mp4" type="video/mp4">
+              </video>
+              <video class="switcher-video" data-video-panel="2" muted loop playsinline preload="metadata"
+                poster="static/images/posters/beverage.jpg" aria-label="Pick Beverage: TILDE vs BC Baseline">
+                <source src="static/videos/beverage.mp4" type="video/mp4">
+              </video>
+              <button class="vbtn switcher-play" type="button" data-switcher-play aria-label="Pause video">
+                <svg viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4 2.5h3.4v13H4zM10.6 2.5H14v13h-3.4z" fill="currentColor" />
+                </svg>
+              </button>
             </div>
-          </div>
-          <div class="carousel-controls" role="group" aria-label="Task video navigation">
-            <button class="carousel-arrow" type="button" data-carousel-prev aria-label="Previous task video"
-              aria-controls="task-video-viewport" disabled>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                aria-hidden="true">
-                <path d="m14 6-6 6 6 6"></path>
-              </svg>
-            </button>
-            <div class="carousel-dots">
-              <button class="carousel-dot is-active" type="button" data-slide="0" aria-label="Show Fold Dishcloth video"
-                aria-controls="task-video-slide-0" aria-pressed="true"></button>
-              <button class="carousel-dot" type="button" data-slide="1" aria-label="Show Pick Pen video"
-                aria-controls="task-video-slide-1" aria-pressed="false"></button>
-              <button class="carousel-dot" type="button" data-slide="2" aria-label="Show Pick Beverage video"
-                aria-controls="task-video-slide-2" aria-pressed="false"></button>
-            </div>
-            <button class="carousel-arrow" type="button" data-carousel-next aria-label="Next task video"
-              aria-controls="task-video-viewport">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                aria-hidden="true">
-                <path d="m10 6 6 6-6 6"></path>
-              </svg>
-            </button>
           </div>
         </div>
-        <h3 class="subtitle is-4 section-subtitle-spaced" id="task-performance-heading">Task Performance</h3>
-        <figure class="result-figure" aria-labelledby="task-performance-heading">
-          <div class="task-chart" data-result-chart="performance" aria-label="Real-world task performance">
-            <div class="task-chart-legend" aria-label="Methods">
-              <span class="task-legend-item"><span class="task-legend-swatch task-method-teacher"
-                  aria-hidden="true"></span>Teacher</span>
-              <span class="task-legend-item"><span class="task-legend-swatch task-method-bc"
-                  aria-hidden="true"></span>BC Baseline</span>
-              <span class="task-legend-item"><span class="task-legend-swatch task-method-offline"
-                  aria-hidden="true"></span>Offline Distill</span>
-              <span class="task-legend-item"><span class="task-legend-swatch task-method-opd"
-                  aria-hidden="true"></span>OPD</span>
-              <span class="task-legend-item"><span class="task-legend-swatch task-method-tilde"
-                  aria-hidden="true"></span>TILDE</span>
+      </div>
+
+      <div class="wrap-mid real-controls rv" data-video-controls-for="realworld">
+        <div class="fseg" role="group" aria-label="Select real-world task comparison">
+          <button type="button" data-video-tab="0" aria-pressed="true">Fold Dishcloth</button>
+          <button type="button" data-video-tab="1" aria-pressed="false">Pick Pen</button>
+          <button type="button" data-video-tab="2" aria-pressed="false">Pick Beverage</button>
+        </div>
+      </div>
+
+      <!-- Main Task Performance Chart -->
+      <div class="wrap-mid sub-block rv">
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3 id="task-performance-heading">Real-world Task Performance</h3>
             </div>
-            <div class="task-chart-scroll" role="region"
-              aria-label="Real-world task performance, task scores from 0 to 100" tabindex="0">
-              <div class="task-plot">
+            <div class="task-chart-legend" aria-label="Methods">
+              <span class="task-legend-item"><span class="task-legend-swatch task-method-teacher"></span>Teacher</span>
+              <span class="task-legend-item"><span class="task-legend-swatch task-method-bc"></span>BC Baseline</span>
+              <span class="task-legend-item"><span class="task-legend-swatch task-method-offline"></span>Offline
+                Distill</span>
+              <span class="task-legend-item"><span class="task-legend-swatch task-method-opd"></span>OPD</span>
+              <span class="task-legend-item"><span class="task-legend-swatch task-method-tilde"></span>TILDE
+                (Ours)</span>
+            </div>
+          </div>
+
+          <div class="task-chart-scroll" role="region" aria-label="Real-world task performance, scores from 0 to 100"
+            tabindex="0">
+            <div class="task-plot">
+              <div class="task-y-axis" aria-hidden="true">
+                <span class="task-axis-label">Score</span>
+                <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
+              </div>
+              <div class="task-plot-area">
+                <div class="task-gridlines" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="task-groups">
+                  <div class="task-group" role="group" aria-label="Fold Dishcloth">
+                    <div class="task-bars" role="list">
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-teacher" style="height:87.5%"
+                          title="Fold Dishcloth — Teacher: 87.5"><span class="task-bar-value">87.5</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-bc" style="height:20.8%"
+                          title="Fold Dishcloth — BC Baseline: 20.8"><span class="task-bar-value">20.8</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-offline" style="height:27.8%"
+                          title="Fold Dishcloth — Offline Distill: 27.8"><span class="task-bar-value">27.8</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-opd" style="height:43.1%" title="Fold Dishcloth — OPD: 43.1">
+                          <span class="task-bar-value">43.1</span>
+                        </div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-tilde is-ours" style="height:63.9%"
+                          title="Fold Dishcloth — TILDE: 63.9"><span class="task-bar-value">63.9</span></div>
+                      </div>
+                    </div>
+                    <p class="task-group-label">Fold Dishcloth <span class="gain-chip">3.1×</span></p>
+                  </div>
+                  <div class="task-group" role="group" aria-label="Pick Pen">
+                    <div class="task-bars" role="list">
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-teacher" style="height:87.0%" title="Pick Pen — Teacher: 87.0">
+                          <span class="task-bar-value">87.0</span>
+                        </div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-bc" style="height:37.0%" title="Pick Pen — BC Baseline: 37.0">
+                          <span class="task-bar-value">37.0</span>
+                        </div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-offline" style="height:45.4%"
+                          title="Pick Pen — Offline Distill: 45.4"><span class="task-bar-value">45.4</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-opd" style="height:58.3%" title="Pick Pen — OPD: 58.3"><span
+                            class="task-bar-value">58.3</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-tilde is-ours" style="height:80.6%"
+                          title="Pick Pen — TILDE: 80.6"><span class="task-bar-value">80.6</span></div>
+                      </div>
+                    </div>
+                    <p class="task-group-label">Pick Pen <span class="gain-chip">2.2×</span></p>
+                  </div>
+                  <div class="task-group" role="group" aria-label="Pick Beverage">
+                    <div class="task-bars" role="list">
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-teacher" style="height:79.2%"
+                          title="Pick Beverage — Teacher: 79.2"><span class="task-bar-value">79.2</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-bc" style="height:16.7%"
+                          title="Pick Beverage — BC Baseline: 16.7"><span class="task-bar-value">16.7</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-offline" style="height:26.7%"
+                          title="Pick Beverage — Offline Distill: 26.7"><span class="task-bar-value">26.7</span></div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-opd" style="height:40.0%" title="Pick Beverage — OPD: 40.0">
+                          <span class="task-bar-value">40.0</span>
+                        </div>
+                      </div>
+                      <div class="task-bar-wrap" role="listitem">
+                        <div class="task-bar task-method-tilde is-ours" style="height:69.2%"
+                          title="Pick Beverage — TILDE: 69.2"><span class="task-bar-value">69.2</span></div>
+                      </div>
+                    </div>
+                    <p class="task-group-label">Pick Beverage <span class="gain-chip">4.1×</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IN-DEPTH ANALYSIS -->
+    <section class="sec band" id="analysis">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">What makes TILDE effective?</h2>
+      </div>
+
+      <!-- Ablation Charts (Figure 4) -->
+      <div class="wrap-mid sub-block rv">
+        <div class="ablation-grid">
+          <div class="chart-card chart-card-compact">
+            <div class="chart-card-head chart-card-head-stack">
+              <h4>Training data</h4>
+              <div class="task-chart-legend">
+                <span class="task-legend-item"><span class="task-legend-swatch task-method-offline"></span>Offline
+                  Distill</span>
+                <span class="task-legend-item"><span class="task-legend-swatch task-method-opd"></span>+ OPD</span>
+                <span class="task-legend-item"><span class="task-legend-swatch task-method-recovery-distill"></span>+
+                  Recovery Distill</span>
+                <span class="task-legend-item"><span class="task-legend-swatch task-method-tilde"></span>+ Both:
+                  TILDE</span>
+              </div>
+            </div>
+            <div class="task-chart-scroll" role="region" aria-label="Training data ablation scores" tabindex="0">
+              <div class="task-plot task-plot-compact">
                 <div class="task-y-axis" aria-hidden="true">
-                  <span class="task-axis-label">Score</span>
                   <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
                 </div>
                 <div class="task-plot-area">
@@ -492,105 +650,65 @@
                     <span></span><span></span><span></span><span></span><span></span><span></span>
                   </div>
                   <div class="task-groups">
-                    <div class="task-group" role="group" aria-label="Fold Dishcloth">
-                      <div class="task-bars" role="list" aria-label="Fold Dishcloth scores">
-                        <div class="task-bar-wrap" role="listitem" aria-label="Teacher: 87.5">
-                          <div class="task-bar task-method-teacher" style="height: 87.5%;"
-                            title="Fold Dishcloth — Teacher: 87.5">
-                            <span class="task-bar-value">87.5</span>
-                          </div>
+                    <div class="task-group">
+                      <div class="task-bars">
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-offline" style="height:27.8%"><span
+                              class="task-bar-value">27.8</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="BC Baseline: 20.8">
-                          <div class="task-bar task-method-bc" style="height: 20.8%;"
-                            title="Fold Dishcloth — BC Baseline: 20.8">
-                            <span class="task-bar-value">20.8</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-opd" style="height:43.1%"><span
+                              class="task-bar-value">43.1</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="Offline Distill: 27.8">
-                          <div class="task-bar task-method-offline" style="height: 27.8%;"
-                            title="Fold Dishcloth — Offline Distill: 27.8">
-                            <span class="task-bar-value">27.8</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-distill" style="height:54.2%"><span
+                              class="task-bar-value">54.2</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="OPD: 43.1">
-                          <div class="task-bar task-method-opd" style="height: 43.1%;"
-                            title="Fold Dishcloth — OPD: 43.1">
-                            <span class="task-bar-value">43.1</span>
-                          </div>
-                        </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="TILDE: 63.9">
-                          <div class="task-bar task-method-tilde" style="height: 63.9%;"
-                            title="Fold Dishcloth — TILDE: 63.9">
-                            <span class="task-bar-value">63.9</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-tilde is-ours" style="height:63.9%"><span
+                              class="task-bar-value">63.9</span></div>
                         </div>
                       </div>
                       <p class="task-group-label">Fold Dishcloth</p>
                     </div>
-                    <div class="task-group" role="group" aria-label="Pick Pen">
-                      <div class="task-bars" role="list" aria-label="Pick Pen scores">
-                        <div class="task-bar-wrap" role="listitem" aria-label="Teacher: 87.0">
-                          <div class="task-bar task-method-teacher" style="height: 87.0%;"
-                            title="Pick Pen — Teacher: 87.0">
-                            <span class="task-bar-value">87.0</span>
-                          </div>
+                    <div class="task-group">
+                      <div class="task-bars">
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-offline" style="height:45.4%"><span
+                              class="task-bar-value">45.4</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="BC Baseline: 37.0">
-                          <div class="task-bar task-method-bc" style="height: 37.0%;"
-                            title="Pick Pen — BC Baseline: 37.0">
-                            <span class="task-bar-value">37.0</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-opd" style="height:58.3%"><span
+                              class="task-bar-value">58.3</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="Offline Distill: 45.4">
-                          <div class="task-bar task-method-offline" style="height: 45.4%;"
-                            title="Pick Pen — Offline Distill: 45.4">
-                            <span class="task-bar-value">45.4</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-distill" style="height:72.2%"><span
+                              class="task-bar-value">72.2</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="OPD: 58.3">
-                          <div class="task-bar task-method-opd" style="height: 58.3%;" title="Pick Pen — OPD: 58.3">
-                            <span class="task-bar-value">58.3</span>
-                          </div>
-                        </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="TILDE: 80.6">
-                          <div class="task-bar task-method-tilde" style="height: 80.6%;" title="Pick Pen — TILDE: 80.6">
-                            <span class="task-bar-value">80.6</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-tilde is-ours" style="height:80.6%"><span
+                              class="task-bar-value">80.6</span></div>
                         </div>
                       </div>
                       <p class="task-group-label">Pick Pen</p>
                     </div>
-                    <div class="task-group" role="group" aria-label="Pick Beverage">
-                      <div class="task-bars" role="list" aria-label="Pick Beverage scores">
-                        <div class="task-bar-wrap" role="listitem" aria-label="Teacher: 79.2">
-                          <div class="task-bar task-method-teacher" style="height: 79.2%;"
-                            title="Pick Beverage — Teacher: 79.2">
-                            <span class="task-bar-value">79.2</span>
-                          </div>
+                    <div class="task-group">
+                      <div class="task-bars">
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-offline" style="height:26.7%"><span
+                              class="task-bar-value">26.7</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="BC Baseline: 16.7">
-                          <div class="task-bar task-method-bc" style="height: 16.7%;"
-                            title="Pick Beverage — BC Baseline: 16.7">
-                            <span class="task-bar-value">16.7</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-opd" style="height:40.0%"><span
+                              class="task-bar-value">40.0</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="Offline Distill: 26.7">
-                          <div class="task-bar task-method-offline" style="height: 26.7%;"
-                            title="Pick Beverage — Offline Distill: 26.7">
-                            <span class="task-bar-value">26.7</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-distill" style="height:68.3%"><span
+                              class="task-bar-value">68.3</span></div>
                         </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="OPD: 40.0">
-                          <div class="task-bar task-method-opd" style="height: 40.0%;"
-                            title="Pick Beverage — OPD: 40.0">
-                            <span class="task-bar-value">40.0</span>
-                          </div>
-                        </div>
-                        <div class="task-bar-wrap" role="listitem" aria-label="TILDE: 69.2">
-                          <div class="task-bar task-method-tilde" style="height: 69.2%;"
-                            title="Pick Beverage — TILDE: 69.2">
-                            <span class="task-bar-value">69.2</span>
-                          </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-tilde is-ours" style="height:69.2%"><span
+                              class="task-bar-value">69.2</span></div>
                         </div>
                       </div>
                       <p class="task-group-label">Pick Beverage</p>
@@ -599,295 +717,237 @@
                 </div>
               </div>
             </div>
+            <p class="card-note">Adding either student-rollout supervision or recovery distillation improves offline
+              distillation. Combining both produces the highest student scores on all three tasks.</p>
           </div>
-        </figure>
-        <div class="content result-conclusion">
-          <p>TILDE outperforms every evaluated student baseline across all three tasks and narrows the gap to the
-            pretrained teacher. The gains come from learning both teacher corrections at student-induced states and the
-            subsequent recovery experience.</p>
+
+          <div class="chart-card chart-card-compact">
+            <div class="chart-card-head chart-card-head-stack">
+              <h4>Recovery supervision</h4>
+              <div class="task-chart-legend">
+                <span class="task-legend-item"><span class="task-legend-swatch task-method-bc"></span>BC Baseline</span>
+                <span class="task-legend-item"><span class="task-legend-swatch task-method-recovery-bc"></span>Recovery
+                  BC</span>
+                <span class="task-legend-item"><span
+                    class="task-legend-swatch task-method-recovery-distill"></span>Recovery Distill</span>
+              </div>
+            </div>
+            <div class="task-chart-scroll" role="region" aria-label="Recovery supervision ablation scores" tabindex="0">
+              <div class="task-plot task-plot-compact task-plot-3">
+                <div class="task-y-axis" aria-hidden="true">
+                  <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
+                </div>
+                <div class="task-plot-area">
+                  <div class="task-gridlines" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="task-groups">
+                    <div class="task-group">
+                      <div class="task-bars">
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-bc" style="height:20.8%"><span
+                              class="task-bar-value">20.8</span></div>
+                        </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-bc" style="height:48.6%"><span
+                              class="task-bar-value">48.6</span></div>
+                        </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-distill" style="height:54.2%"><span
+                              class="task-bar-value">54.2</span></div>
+                        </div>
+                      </div>
+                      <p class="task-group-label">Fold Dishcloth</p>
+                    </div>
+                    <div class="task-group">
+                      <div class="task-bars">
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-bc" style="height:37.0%"><span
+                              class="task-bar-value">37.0</span></div>
+                        </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-bc" style="height:63.0%"><span
+                              class="task-bar-value">63.0</span></div>
+                        </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-distill" style="height:72.2%"><span
+                              class="task-bar-value">72.2</span></div>
+                        </div>
+                      </div>
+                      <p class="task-group-label">Pick Pen</p>
+                    </div>
+                    <div class="task-group">
+                      <div class="task-bars">
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-bc" style="height:16.7%"><span
+                              class="task-bar-value">16.7</span></div>
+                        </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-bc" style="height:50.0%"><span
+                              class="task-bar-value">50.0</span></div>
+                        </div>
+                        <div class="task-bar-wrap">
+                          <div class="task-bar task-method-recovery-distill" style="height:68.3%"><span
+                              class="task-bar-value">68.3</span></div>
+                        </div>
+                      </div>
+                      <p class="task-group-label">Pick Beverage</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <p class="card-note">Imitating recorded recovery actions improves all three tasks over the BC baseline.
+              Adding teacher distillation to recovery data improves the scores further.</p>
+          </div>
         </div>
       </div>
-    </section>
 
-    <section class="section section-tinted" id="analysis">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3">What Makes TILDE Effective?</h2>
-        <h3 class="subtitle is-4 section-subtitle-spaced" id="ablation-heading">Complementary Rollout and Recovery
-          Supervision</h3>
-        <figure class="result-figure" aria-labelledby="ablation-heading">
-          <div class="ablation-chart-grid">
-            <div class="task-chart task-chart-compact" data-result-chart="ablation-data" aria-label="Training data">
-              <h4 class="task-chart-title">Training data</h4>
-              <div class="task-chart-legend" aria-label="Methods">
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-offline"
-                    aria-hidden="true"></span>Offline Distill</span>
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-opd"
-                    aria-hidden="true"></span>+ OPD</span>
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-recovery-distill"
-                    aria-hidden="true"></span>+ Recovery Distill</span>
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-tilde"
-                    aria-hidden="true"></span>+ Both: TILDE</span>
-              </div>
-              <div class="task-chart-scroll" role="region" aria-label="Training data, task scores from 0 to 100"
-                tabindex="0">
-                <div class="task-plot">
-                  <div class="task-y-axis" aria-hidden="true">
-                    <span class="task-axis-label">Score</span>
-                    <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
-                  </div>
-                  <div class="task-plot-area">
-                    <div class="task-gridlines" aria-hidden="true">
-                      <span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="task-groups">
-                      <div class="task-group" role="group" aria-label="Fold Dishcloth">
-                        <div class="task-bars" role="list" aria-label="Fold Dishcloth scores">
-                          <div class="task-bar-wrap" role="listitem" aria-label="Offline Distill: 27.8">
-                            <div class="task-bar task-method-offline" style="height: 27.8%;"
-                              title="Fold Dishcloth — Offline Distill: 27.8">
-                              <span class="task-bar-value">27.8</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ OPD: 43.1">
-                            <div class="task-bar task-method-opd" style="height: 43.1%;"
-                              title="Fold Dishcloth — + OPD: 43.1">
-                              <span class="task-bar-value">43.1</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ Recovery Distill: 54.2">
-                            <div class="task-bar task-method-recovery-distill" style="height: 54.2%;"
-                              title="Fold Dishcloth — + Recovery Distill: 54.2">
-                              <span class="task-bar-value">54.2</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ Both: TILDE: 63.9">
-                            <div class="task-bar task-method-tilde" style="height: 63.9%;"
-                              title="Fold Dishcloth — + Both: TILDE: 63.9">
-                              <span class="task-bar-value">63.9</span>
-                            </div>
-                          </div>
-                        </div>
-                        <p class="task-group-label">Fold Dishcloth</p>
-                      </div>
-                      <div class="task-group" role="group" aria-label="Pick Pen">
-                        <div class="task-bars" role="list" aria-label="Pick Pen scores">
-                          <div class="task-bar-wrap" role="listitem" aria-label="Offline Distill: 45.4">
-                            <div class="task-bar task-method-offline" style="height: 45.4%;"
-                              title="Pick Pen — Offline Distill: 45.4">
-                              <span class="task-bar-value">45.4</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ OPD: 58.3">
-                            <div class="task-bar task-method-opd" style="height: 58.3%;" title="Pick Pen — + OPD: 58.3">
-                              <span class="task-bar-value">58.3</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ Recovery Distill: 72.2">
-                            <div class="task-bar task-method-recovery-distill" style="height: 72.2%;"
-                              title="Pick Pen — + Recovery Distill: 72.2">
-                              <span class="task-bar-value">72.2</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ Both: TILDE: 80.6">
-                            <div class="task-bar task-method-tilde" style="height: 80.6%;"
-                              title="Pick Pen — + Both: TILDE: 80.6">
-                              <span class="task-bar-value">80.6</span>
-                            </div>
-                          </div>
-                        </div>
-                        <p class="task-group-label">Pick Pen</p>
-                      </div>
-                      <div class="task-group" role="group" aria-label="Pick Beverage">
-                        <div class="task-bars" role="list" aria-label="Pick Beverage scores">
-                          <div class="task-bar-wrap" role="listitem" aria-label="Offline Distill: 26.7">
-                            <div class="task-bar task-method-offline" style="height: 26.7%;"
-                              title="Pick Beverage — Offline Distill: 26.7">
-                              <span class="task-bar-value">26.7</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ OPD: 40.0">
-                            <div class="task-bar task-method-opd" style="height: 40.0%;"
-                              title="Pick Beverage — + OPD: 40.0">
-                              <span class="task-bar-value">40.0</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ Recovery Distill: 68.3">
-                            <div class="task-bar task-method-recovery-distill" style="height: 68.3%;"
-                              title="Pick Beverage — + Recovery Distill: 68.3">
-                              <span class="task-bar-value">68.3</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="+ Both: TILDE: 69.2">
-                            <div class="task-bar task-method-tilde" style="height: 69.2%;"
-                              title="Pick Beverage — + Both: TILDE: 69.2">
-                              <span class="task-bar-value">69.2</span>
-                            </div>
-                          </div>
-                        </div>
-                        <p class="task-group-label">Pick Beverage</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="content result-conclusion">
-                <p>Adding either student-rollout supervision or recovery distillation improves offline distillation.
-                  Combining both produces the highest student scores on all three tasks.</p>
-              </div>
-            </div>
-            <div class="task-chart task-chart-compact" data-result-chart="ablation-supervision"
-              aria-label="Recovery supervision">
-              <h4 class="task-chart-title">Recovery supervision</h4>
-              <div class="task-chart-legend" aria-label="Methods">
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-bc"
-                    aria-hidden="true"></span>BC Baseline</span>
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-recovery-bc"
-                    aria-hidden="true"></span>Recovery BC</span>
-                <span class="task-legend-item"><span class="task-legend-swatch task-method-recovery-distill"
-                    aria-hidden="true"></span>Recovery Distill</span>
-              </div>
-              <div class="task-chart-scroll" role="region" aria-label="Recovery supervision, task scores from 0 to 100"
-                tabindex="0">
-                <div class="task-plot">
-                  <div class="task-y-axis" aria-hidden="true">
-                    <span class="task-axis-label">Score</span>
-                    <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
-                  </div>
-                  <div class="task-plot-area">
-                    <div class="task-gridlines" aria-hidden="true">
-                      <span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                    <div class="task-groups">
-                      <div class="task-group" role="group" aria-label="Fold Dishcloth">
-                        <div class="task-bars" role="list" aria-label="Fold Dishcloth scores">
-                          <div class="task-bar-wrap" role="listitem" aria-label="BC Baseline: 20.8">
-                            <div class="task-bar task-method-bc" style="height: 20.8%;"
-                              title="Fold Dishcloth — BC Baseline: 20.8">
-                              <span class="task-bar-value">20.8</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="Recovery BC: 48.6">
-                            <div class="task-bar task-method-recovery-bc" style="height: 48.6%;"
-                              title="Fold Dishcloth — Recovery BC: 48.6">
-                              <span class="task-bar-value">48.6</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="Recovery Distill: 54.2">
-                            <div class="task-bar task-method-recovery-distill" style="height: 54.2%;"
-                              title="Fold Dishcloth — Recovery Distill: 54.2">
-                              <span class="task-bar-value">54.2</span>
-                            </div>
-                          </div>
-                        </div>
-                        <p class="task-group-label">Fold Dishcloth</p>
-                      </div>
-                      <div class="task-group" role="group" aria-label="Pick Pen">
-                        <div class="task-bars" role="list" aria-label="Pick Pen scores">
-                          <div class="task-bar-wrap" role="listitem" aria-label="BC Baseline: 37.0">
-                            <div class="task-bar task-method-bc" style="height: 37.0%;"
-                              title="Pick Pen — BC Baseline: 37.0">
-                              <span class="task-bar-value">37.0</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="Recovery BC: 63.0">
-                            <div class="task-bar task-method-recovery-bc" style="height: 63.0%;"
-                              title="Pick Pen — Recovery BC: 63.0">
-                              <span class="task-bar-value">63.0</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="Recovery Distill: 72.2">
-                            <div class="task-bar task-method-recovery-distill" style="height: 72.2%;"
-                              title="Pick Pen — Recovery Distill: 72.2">
-                              <span class="task-bar-value">72.2</span>
-                            </div>
-                          </div>
-                        </div>
-                        <p class="task-group-label">Pick Pen</p>
-                      </div>
-                      <div class="task-group" role="group" aria-label="Pick Beverage">
-                        <div class="task-bars" role="list" aria-label="Pick Beverage scores">
-                          <div class="task-bar-wrap" role="listitem" aria-label="BC Baseline: 16.7">
-                            <div class="task-bar task-method-bc" style="height: 16.7%;"
-                              title="Pick Beverage — BC Baseline: 16.7">
-                              <span class="task-bar-value">16.7</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="Recovery BC: 50.0">
-                            <div class="task-bar task-method-recovery-bc" style="height: 50.0%;"
-                              title="Pick Beverage — Recovery BC: 50.0">
-                              <span class="task-bar-value">50.0</span>
-                            </div>
-                          </div>
-                          <div class="task-bar-wrap" role="listitem" aria-label="Recovery Distill: 68.3">
-                            <div class="task-bar task-method-recovery-distill" style="height: 68.3%;"
-                              title="Pick Beverage — Recovery Distill: 68.3">
-                              <span class="task-bar-value">68.3</span>
-                            </div>
-                          </div>
-                        </div>
-                        <p class="task-group-label">Pick Beverage</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="content result-conclusion">
-                <p>Imitating recorded recovery actions improves all three tasks over the BC baseline. Adding teacher
-                  distillation to recovery data improves the scores further.</p>
-              </div>
-            </div>
-          </div>
-        </figure>
-        <article>
-          <h3 class="subtitle is-4 section-subtitle-spaced">Recovery from Failures</h3>
+      <!-- Table 1 (Failure Recovery) + Table 3 (Extra Demo vs AutoDAgger) -->
+      <div class="wrap-mid sub-block rv">
+        <div class="ftile">
           <div class="table-scroll" role="region" aria-label="Standardized failure recovery" tabindex="0">
-            <table class="metrics-table compact-table">
+            <table class="ftable">
+              <caption>Recovery from Failures</caption>
               <thead>
                 <tr>
                   <th scope="col">Method</th>
-                  <th scope="col">Recovery success</th>
+                  <th scope="col" class="col-bar">Recovered States</th>
+                  <th scope="col">Recovery SR</th>
                 </tr>
               </thead>
               <tbody>
-                <tr class="teacher-reference">
-                  <th scope="row">Teacher</th>
+                <tr class="row-ref">
+                  <th scope="row">Teacher <span>Reference</span></th>
+                  <td class="col-bar"><span class="rec-track"><span class="rec-fill is-ref"
+                        style="width:75%"></span></span></td>
                   <td>9 / 12</td>
                 </tr>
                 <tr>
                   <th scope="row">BC Baseline</th>
+                  <td class="col-bar"><span class="rec-track"><span class="rec-fill" style="width:33.3%"></span></span>
+                  </td>
                   <td>4 / 12</td>
                 </tr>
                 <tr>
                   <th scope="row">Offline Distill</th>
+                  <td class="col-bar"><span class="rec-track"><span class="rec-fill" style="width:41.7%"></span></span>
+                  </td>
                   <td>5 / 12</td>
                 </tr>
                 <tr>
                   <th scope="row">OPD</th>
+                  <td class="col-bar"><span class="rec-track"><span class="rec-fill" style="width:41.7%"></span></span>
+                  </td>
                   <td>5 / 12</td>
                 </tr>
-                <tr class="metrics-highlight-row">
-                  <th scope="row">TILDE</th>
+                <tr class="row-ours">
+                  <th scope="row">TILDE (Ours)</th>
+                  <td class="col-bar"><span class="rec-track"><span class="rec-fill is-ours"
+                        style="width:66.7%"></span></span></td>
                   <td><strong>8 / 12</strong></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="content result-conclusion">
-            <p>TILDE recovers from 8 of 12 standardized failure states, compared with 4/12 for BC and 5/12 for both
-              Offline Distill and OPD, approaching the teacher's 9/12. These results show that learning from
-              teacher-executed recovery trajectories transfers stronger closed-loop correction behavior, enabling the
-              student to recover from failures and complete the task.</p>
-          </div>
-        </article>
-        <article aria-labelledby="additional-data-heading">
-          <h3 class="subtitle is-4 section-subtitle-spaced" id="additional-data-heading">Additional Demonstrations vs.
-            AutoDAgger Data</h3>
-          <div class="table-scroll" role="region" aria-label="Additional data sources and distillation" tabindex="0">
-            <table class="metrics-table">
+          <p class="fnote">
+            TILDE recovers from 8 of 12 standardized failure states, compared with 4/12 for BC and 5/12 for both Offline
+            Distill and OPD, approaching the teacher's 9/12. These results show that learning from teacher-executed
+            recovery trajectories transfers stronger closed-loop correction behavior, enabling the student to recover
+            from failures and complete the task.
+          </p>
+        </div>
+
+        <div class="ftile">
+          <div class="table-scroll" role="region" aria-label="Additional demonstrations versus AutoDAgger data"
+            tabindex="0">
+            <table class="ftable">
+              <caption>Additional Demonstrations vs. AutoDAgger Data</caption>
               <thead>
                 <tr>
-                  <th scope="col">Data source</th>
-                  <th scope="col">Distill</th>
+                  <th scope="col">Data Source</th>
+                  <th scope="col" class="col-center">Distill</th>
+                  <th scope="col">Fold Dishcloth <span>(200→230)</span></th>
+                  <th scope="col">Pick Pen <span>(100→130)</span></th>
+                  <th scope="col">Pick Beverage <span>(100→130)</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Human Demo</th>
+                  <td class="col-center"><span class="mark-no" aria-label="No distillation">✗</span></td>
+                  <td>20.8</td>
+                  <td>37.0</td>
+                  <td>16.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">+ 30 Extra Demo</th>
+                  <td class="col-center"><span class="mark-no" aria-label="No distillation">✗</span></td>
+                  <td>27.8 <span class="delta">(+7.0)</span></td>
+                  <td>45.4 <span class="delta">(+8.4)</span></td>
+                  <td>44.2 <span class="delta">(+27.5)</span></td>
+                </tr>
+                <tr class="row-ours">
+                  <th scope="row">+ 30 AutoDAgger</th>
+                  <td class="col-center"><span class="mark-no" aria-label="No distillation">✗</span></td>
+                  <td><strong>48.6</strong> <span class="delta">(+27.8)</span></td>
+                  <td><strong>63.0</strong> <span class="delta">(+26.0)</span></td>
+                  <td><strong>50.0</strong> <span class="delta">(+33.3)</span></td>
+                </tr>
+                <tr class="row-group-start">
+                  <th scope="row">Human Demo</th>
+                  <td class="col-center"><span class="mark-yes" aria-label="With distillation">✓</span></td>
+                  <td>27.8</td>
+                  <td>45.4</td>
+                  <td>26.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">+ 30 Extra Demo</th>
+                  <td class="col-center"><span class="mark-yes" aria-label="With distillation">✓</span></td>
+                  <td>29.2 <span class="delta">(+1.4)</span></td>
+                  <td>54.6 <span class="delta">(+9.2)</span></td>
+                  <td>48.3 <span class="delta">(+21.6)</span></td>
+                </tr>
+                <tr class="row-ours">
+                  <th scope="row">+ 30 AutoDAgger</th>
+                  <td class="col-center"><span class="mark-yes" aria-label="With distillation">✓</span></td>
+                  <td><strong>63.9</strong> <span class="delta">(+36.1)</span></td>
+                  <td><strong>80.6</strong> <span class="delta">(+35.2)</span></td>
+                  <td><strong>69.2</strong> <span class="delta">(+42.5)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fnote">
+            Adding 30 AutoDAgger episodes yields larger gains than 30 additional human demonstrations across all three
+            tasks, with or without distillation. AutoDAgger provides corrective supervision at student-induced states
+            rarely encountered in conventional demonstrations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCALABLE AUTODAGGER COLLECTION -->
+    <section class="sec" id="scalability">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">Scalable AutoDAgger Collection</h2>
+        <p class="lede rv">
+          Increasing AutoDAgger recovery episodes consistently pushes student performance toward the pretrained teacher
+          across all three tasks, while <b>automated monitoring and takeover collect valid recovery trajectories
+            1.5–2.0× faster end to end.</b>
+        </p>
+      </div>
+
+      <!-- Scaling with AutoDAgger Episodes -->
+      <div class="wrap-mid sub-block rv">
+        <div class="ftile ftile-on-page">
+          <div class="table-scroll" role="region" aria-label="Scaling with AutoDAgger data across all three tasks"
+            tabindex="0">
+            <table class="ftable">
+              <caption>Scaling with AutoDAgger Episodes</caption>
+              <thead>
+                <tr>
+                  <th scope="col">#Episodes</th>
                   <th scope="col">Fold Dishcloth</th>
                   <th scope="col">Pick Pen</th>
                   <th scope="col">Pick Beverage</th>
@@ -895,342 +955,472 @@
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Human Demo</th>
-                  <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="No distillation">
-                      <path d="m7 7 10 10M7 17 17 7"></path>
-                    </svg></td>
-                  <td>20.8</td>
-                  <td>37.0</td>
-                  <td>16.7</td>
-                </tr>
-                <tr>
-                  <th scope="row">+ 30 Extra Demo</th>
-                  <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="No distillation">
-                      <path d="m7 7 10 10M7 17 17 7"></path>
-                    </svg></td>
-                  <td>27.8 <span class="score-gain">(+7.0)</span></td>
-                  <td>45.4 <span class="score-gain">(+8.4)</span></td>
-                  <td>44.2 <span class="score-gain">(+27.5)</span></td>
-                </tr>
-                <tr class="metrics-highlight-row">
-                  <th scope="row">+ 30 AutoDAgger</th>
-                  <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="No distillation">
-                      <path d="m7 7 10 10M7 17 17 7"></path>
-                    </svg></td>
-                  <td><strong>48.6</strong> <span class="score-gain">(+27.8)</span></td>
-                  <td><strong>63.0</strong> <span class="score-gain">(+26.0)</span></td>
-                  <td><strong>50.0</strong> <span class="score-gain">(+33.3)</span></td>
-                </tr>
-                <tr>
-                  <th scope="row">Human Demo</th>
-                  <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="With distillation">
-                      <path d="m5 12 4 4L19 6"></path>
-                    </svg></td>
+                  <th scope="row">0 <span>Offline Distill</span></th>
                   <td>27.8</td>
                   <td>45.4</td>
                   <td>26.7</td>
                 </tr>
                 <tr>
-                  <th scope="row">+ 30 Extra Demo</th>
-                  <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="With distillation">
-                      <path d="m5 12 4 4L19 6"></path>
-                    </svg></td>
-                  <td>29.2 <span class="score-gain">(+1.4)</span></td>
-                  <td>54.6 <span class="score-gain">(+9.2)</span></td>
-                  <td>48.3 <span class="score-gain">(+21.6)</span></td>
-                </tr>
-                <tr class="metrics-highlight-row">
-                  <th scope="row">+ 30 AutoDAgger</th>
-                  <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="With distillation">
-                      <path d="m5 12 4 4L19 6"></path>
-                    </svg></td>
-                  <td><strong>63.9</strong> <span class="score-gain">(+36.1)</span></td>
-                  <td><strong>80.6</strong> <span class="score-gain">(+35.2)</span></td>
-                  <td><strong>69.2</strong> <span class="score-gain">(+42.5)</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="content result-conclusion">
-            <p>Adding 30 AutoDAgger episodes yields larger gains than 30 additional human demonstrations across all
-              three tasks, with or without distillation. These results suggest that AutoDAgger provides more effective
-              supervision through corrective feedback at student-induced states, which are rarely encountered in
-              conventional demonstrations that typically lead directly to task success.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="scalability">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3">Scalable DAgger Collection</h2>
-        <article>
-          <h3 class="subtitle is-4 section-subtitle-spaced">Scaling Recovery Data</h3>
-          <div class="table-scroll" role="region" aria-label="Scaling with AutoDAgger episodes" tabindex="0">
-            <table class="metrics-table compact-table">
-              <thead>
-                <tr>
-                  <th scope="col">AutoDAgger episodes</th>
-                  <th scope="col">Score</th>
-                  <th scope="col">SR (%)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">0</th>
-                  <td>27.8</td>
-                  <td>25.0</td>
-                </tr>
-                <tr>
                   <th scope="row">30</th>
                   <td>63.9</td>
-                  <td>58.3</td>
+                  <td>80.6</td>
+                  <td>69.2</td>
                 </tr>
                 <tr>
                   <th scope="row">60</th>
                   <td>65.3</td>
-                  <td>66.7</td>
+                  <td>81.5</td>
+                  <td>71.7</td>
                 </tr>
-                <tr>
+                <tr class="row-ours">
                   <th scope="row">90</th>
                   <td><strong>77.8</strong></td>
+                  <td><strong>86.1</strong></td>
                   <td><strong>75.0</strong></td>
+                </tr>
+                <tr class="row-ref">
+                  <th scope="row">Teacher <span>Reference</span></th>
+                  <td>87.5</td>
+                  <td>87.0</td>
+                  <td>79.2</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="content result-conclusion">
-            <p>Increasing AutoDAgger data from 0 to 90 episodes raises the task score from 27.8 to 77.8 and the
-              success rate from 25.0% to 75.0%, showing the benefit of collecting more recovery experience.</p>
+        </div>
+      </div>
+
+      <!-- Speedup Comparison Summary for Table 4 -->
+      <div class="wrap-mid bsum rv" aria-label="AutoDAgger versus HG-DAgger efficiency speedups">
+        <div class="bsum-grid">
+          <div class="bsum-card">
+            <b class="bsum-val">2.2–2.6×</b>
+            <p class="bsum-desc">faster recovery after takeover (T<sub>Rec</sub>) vs. HG-DAgger</p>
           </div>
-        </article>
-        <h3 class="subtitle is-4 section-subtitle-spaced">Faster Recovery-Data Collection</h3>
-        <div class="table-carousel media-carousel" id="recovery-comparison" data-carousel role="region"
-          aria-roledescription="carousel" aria-label="Recovery collection and policy performance" tabindex="0">
-          <div class="carousel-viewport" id="recovery-table-viewport">
-            <div class="carousel-track">
-              <section class="carousel-slide is-active" id="recovery-efficiency-panel" role="group"
-                aria-roledescription="slide" aria-label="Collection efficiency">
-                <h4 class="table-panel-title">Collection Efficiency</h4>
-                <p class="table-panel-note">"Rec. Time": recovery time after takeover (lower is better), "Rec. SR":
-                  recovery success rate
-                  (higher is better).</p>
-                <div class="table-scroll" role="region" aria-label="Recovery-data collection efficiency" tabindex="0">
-                  <table class="metrics-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Task</th>
-                        <th scope="col">HG-DAgger<br>Rec. Time</th>
-                        <th scope="col">AutoDAgger<br>Rec. Time</th>
-                        <th scope="col">Speedup</th>
-                        <th scope="col">HG-DAgger<br>Rec. SR</th>
-                        <th scope="col">AutoDAgger<br>Rec. SR</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row">Fold Dishcloth</th>
-                        <td>54.4 s</td>
-                        <td>21.5 s</td>
-                        <td><strong>2.53×</strong></td>
-                        <td>76.7%</td>
-                        <td>73.3%</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Pick Pen</th>
-                        <td>29.4 s</td>
-                        <td>13.2 s</td>
-                        <td><strong>2.23×</strong></td>
-                        <td>76.7%</td>
-                        <td>66.7%</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Pick Beverage</th>
-                        <td>32.2 s</td>
-                        <td>12.4 s</td>
-                        <td><strong>2.60×</strong></td>
-                        <td>90.0%</td>
-                        <td>90.0%</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div class="content result-conclusion">
-                  <p>AutoDAgger removes continuous human monitoring and manual takeover while collecting recovery data
-                    2.23–2.60× faster than HG-DAgger. Recovery success rates remain comparable, although both methods
-                    encounter states that cannot be recovered.</p>
-                </div>
-              </section>
-              <section class="carousel-slide" id="recovery-performance-panel" role="group" aria-roledescription="slide"
-                aria-label="Policy performance">
-                <h4 class="table-panel-title">Policy Performance</h4>
-                <div class="table-scroll" role="region" aria-label="HG-DAgger and AutoDAgger policy scores"
-                  tabindex="0">
-                  <table class="metrics-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Method</th>
-                        <th scope="col">Distill</th>
-                        <th scope="col">Fold Dishcloth</th>
-                        <th scope="col">Pick Pen</th>
-                        <th scope="col">Pick Beverage</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row">HG-DAgger</th>
-                        <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="No distillation">
-                            <path d="m7 7 10 10M7 17 17 7"></path>
-                          </svg></td>
-                        <td>34.7</td>
-                        <td>75.9</td>
-                        <td>60.0</td>
-                      </tr>
-                      <tr class="metrics-highlight-row">
-                        <th scope="row">AutoDAgger</th>
-                        <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="No distillation">
-                            <path d="m7 7 10 10M7 17 17 7"></path>
-                          </svg></td>
-                        <td>48.6</td>
-                        <td>63.0</td>
-                        <td>50.0</td>
-                      </tr>
-                      <tr>
-                        <th scope="row">HG-DAgger</th>
-                        <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="With distillation">
-                            <path d="m5 12 4 4L19 6"></path>
-                          </svg></td>
-                        <td>65.3</td>
-                        <td>80.6</td>
-                        <td>63.3</td>
-                      </tr>
-                      <tr class="metrics-highlight-row">
-                        <th scope="row">AutoDAgger</th>
-                        <td><svg class="distill-icon" viewBox="0 0 24 24" role="img" aria-label="With distillation">
-                            <path d="m5 12 4 4L19 6"></path>
-                          </svg></td>
-                        <td>63.9</td>
-                        <td>80.6</td>
-                        <td>69.2</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div class="content result-conclusion">
-                  <p>Teacher distillation improves both HG-DAgger and AutoDAgger on every task. With distillation,
-                    AutoDAgger matches HG-DAgger on Pick Pen, scores higher on Pick Beverage, and remains close on
-                    Fold Dishcloth.</p>
-                </div>
-              </section>
+          <div class="bsum-card">
+            <b class="bsum-val">1.5–2.0×</b>
+            <p class="bsum-desc">faster end-to-end per valid episode (T<sub>Avg</sub>) vs. HG-DAgger</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table 4: HG-DAgger vs AutoDAgger (Tabbed Efficiency & Policy Performance) -->
+      <div class="wrap-mid sub-block sub-block-tight rv">
+        <div class="ftile ftile-on-page" data-tab-card="recovery">
+          <div class="tab-card-head">
+            <div>
+              <p class="card-eyebrow">HG-DAgger vs. AutoDAgger</p>
+              <h4>Faster Recovery-Data Collection &amp; Competitive Policy Performance</h4>
+            </div>
+            <div class="fseg fseg-2" role="group" aria-label="Select comparison view">
+              <button type="button" data-tab-btn="0" aria-pressed="true">Collection Efficiency</button>
+              <button type="button" data-tab-btn="1" aria-pressed="false">Policy Performance</button>
             </div>
           </div>
-          <div class="carousel-controls" role="group" aria-label="Recovery comparison table navigation">
-            <button class="carousel-arrow" type="button" data-carousel-prev aria-label="Previous comparison table"
-              aria-controls="recovery-table-viewport" disabled>
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                aria-hidden="true">
-                <path d="m14 6-6 6 6 6"></path>
-              </svg>
-            </button>
-            <div class="carousel-dots">
-              <button class="carousel-dot is-active" type="button" data-slide="0"
-                aria-label="Show collection efficiency" aria-controls="recovery-efficiency-panel"
-                aria-pressed="true"></button>
-              <button class="carousel-dot" type="button" data-slide="1" aria-label="Show policy performance"
-                aria-controls="recovery-performance-panel" aria-pressed="false"></button>
+
+          <div class="tab-panel is-active" data-tab-panel="0">
+            <div class="table-scroll" role="region" aria-label="Recovery-data collection efficiency" tabindex="0">
+              <table class="ftable ftable-paired">
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col" class="col-left">Method</th>
+                    <th scope="col">T<sub>Rec</sub></th>
+                    <th scope="col">Rec. SR (%)</th>
+                    <th scope="col">T<sub>Avg</sub></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="rowgroup" rowspan="2" class="cell-task">Fold Dishcloth</th>
+                    <th scope="row" class="col-left">HG-DAgger</th>
+                    <td>54.4 s</td>
+                    <td>76.7</td>
+                    <td>95.8 s</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <th scope="row" class="col-left">AutoDAgger</th>
+                    <td><strong>21.5 s</strong> <span class="delta">(2.5×)</span></td>
+                    <td>73.3</td>
+                    <td><strong>48.8 s</strong> <span class="delta">(2.0×)</span></td>
+                  </tr>
+                  <tr class="row-group-start">
+                    <th scope="rowgroup" rowspan="2" class="cell-task">Pick Pen</th>
+                    <th scope="row" class="col-left">HG-DAgger</th>
+                    <td>29.4 s</td>
+                    <td>76.7</td>
+                    <td>46.6 s</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <th scope="row" class="col-left">AutoDAgger</th>
+                    <td><strong>13.2 s</strong> <span class="delta">(2.2×)</span></td>
+                    <td>66.7</td>
+                    <td><strong>30.9 s</strong> <span class="delta">(1.5×)</span></td>
+                  </tr>
+                  <tr class="row-group-start">
+                    <th scope="rowgroup" rowspan="2" class="cell-task">Pick Beverage</th>
+                    <th scope="row" class="col-left">HG-DAgger</th>
+                    <td>32.2 s</td>
+                    <td>90.0</td>
+                    <td>39.3 s</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <th scope="row" class="col-left">AutoDAgger</th>
+                    <td><strong>12.4 s</strong> <span class="delta">(2.6×)</span></td>
+                    <td>90.0</td>
+                    <td><strong>20.3 s</strong> <span class="delta">(1.9×)</span></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <button class="carousel-arrow" type="button" data-carousel-next aria-label="Next comparison table"
-              aria-controls="recovery-table-viewport">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
-                aria-hidden="true">
-                <path d="m10 6 6 6-6 6"></path>
-              </svg>
-            </button>
+            <p class="fnote">
+              <b>T<sub>Rec</sub></b>: average time for human or teacher to recover after takeover; <b>Rec. SR</b>:
+              fraction of interventions resulting in successful task completion; <b>T<sub>Avg</sub></b>: average
+              end-to-end collection time per valid episode, including student rollout and failed attempts (evaluated
+              over 30 additional trials). On Fold Dishcloth, 2× higher throughput lets AutoDAgger collect 60 episodes in
+              a similar time budget to reach 65.3—matching HG-DAgger with 30 episodes.
+            </p>
+          </div>
+
+          <div class="tab-panel" data-tab-panel="1" hidden>
+            <div class="table-scroll" role="region" aria-label="HG-DAgger and AutoDAgger policy performance"
+              tabindex="0">
+              <table class="ftable">
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col" class="col-center">Distill</th>
+                    <th scope="col">Fold Dishcloth</th>
+                    <th scope="col">Pick Pen</th>
+                    <th scope="col">Pick Beverage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">HG-DAgger</th>
+                    <td class="col-center"><span class="mark-no" aria-label="No distillation">✗</span></td>
+                    <td>34.7</td>
+                    <td>75.9</td>
+                    <td>60.0</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <th scope="row">AutoDAgger</th>
+                    <td class="col-center"><span class="mark-no" aria-label="No distillation">✗</span></td>
+                    <td>48.6</td>
+                    <td>63.0</td>
+                    <td>50.0</td>
+                  </tr>
+                  <tr class="row-group-start">
+                    <th scope="row">HG-DAgger</th>
+                    <td class="col-center"><span class="mark-yes" aria-label="With distillation">✓</span></td>
+                    <td>65.3</td>
+                    <td>80.6</td>
+                    <td>63.3</td>
+                  </tr>
+                  <tr class="row-ours">
+                    <th scope="row">AutoDAgger</th>
+                    <td class="col-center"><span class="mark-yes" aria-label="With distillation">✓</span></td>
+                    <td><strong>63.9</strong></td>
+                    <td><strong>80.6</strong></td>
+                    <td><strong>69.2</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fnote">
+              Teacher distillation improves both HG-DAgger and AutoDAgger on every task. With distillation, AutoDAgger
+              matches HG-DAgger on Pick Pen (80.6), scores higher on Pick Beverage (69.2 vs. 63.3), and remains close on
+              Fold Dishcloth (63.9 vs. 65.3).
+            </p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="cross-architecture">
-      <div class="container is-max-desktop">
-        <h2 class="title is-3">Cross-Architecture Capability Transfer</h2>
-        <div class="table-scroll" role="region" aria-label="Cross-architecture LIBERO success rates" tabindex="0">
-          <table class="metrics-table">
-            <thead>
-              <tr>
-                <th scope="col">Method</th>
-                <th scope="col">Spatial</th>
-                <th scope="col">Object</th>
-                <th scope="col">Goal</th>
-                <th scope="col">LIBERO-10</th>
-                <th scope="col">Average</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">SmolVLA</th>
-                <td>81.4</td>
-                <td>94.4</td>
-                <td>84.2</td>
-                <td>64.6</td>
-                <td>81.2</td>
-              </tr>
-              <tr>
-                <th scope="row">Offline Distill</th>
-                <td>85.2</td>
-                <td>96.4</td>
-                <td>88.4</td>
-                <td>63.8</td>
-                <td>83.5</td>
-              </tr>
-              <tr class="metrics-highlight-row">
-                <th scope="row">TILDE</th>
-                <td><strong>88.0</strong></td>
-                <td><strong>96.6</strong></td>
-                <td><strong>94.0</strong></td>
-                <td><strong>79.6</strong></td>
-                <td><strong>89.6</strong></td>
-              </tr>
-            </tbody>
-          </table>
+    <!-- CROSS-ARCHITECTURE DISTILLATION -->
+    <section class="sec band" id="cross-architecture">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">Cross-architecture Distillation</h2>
+        <p class="lede rv">
+          Action-space supervision requires no alignment of intermediate representations, allowing heterogeneous teacher
+          and student architectures. <b>Distilling the 3.4B π<sub>0.5</sub> teacher into compact 0.88B X-VLA and 0.45B
+            SmolVLA students yields consistent gains across real-world and simulation benchmarks.</b>
+        </p>
+      </div>
+
+      <div class="wrap-mid sub-block rv">
+        <!-- Real-World X-VLA -->
+        <div class="ftile">
+          <div class="table-scroll" role="region"
+            aria-label="Cross-architecture distillation on real-world tasks with X-VLA" tabindex="0">
+            <table class="ftable">
+              <caption>Real-world Cross-architecture Transfer to X-VLA</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Params</th>
+                  <th scope="col">Fold Dishcloth</th>
+                  <th scope="col">Pick Pen</th>
+                  <th scope="col">Pick Beverage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-ref">
+                  <th scope="row">π<sub>0.5</sub> (Teacher)</th>
+                  <td>3.4B</td>
+                  <td>87.5</td>
+                  <td>87.0</td>
+                  <td>79.2</td>
+                </tr>
+                <tr>
+                  <th scope="row">X-VLA w/ PT <span>Pretrained &gt;200K eps</span></th>
+                  <td>0.88B</td>
+                  <td>19.4</td>
+                  <td>45.4</td>
+                  <td>26.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">X-VLA w/o PT</th>
+                  <td>0.88B</td>
+                  <td>9.7</td>
+                  <td>41.7</td>
+                  <td>10.0</td>
+                </tr>
+                <tr class="row-ours">
+                  <th scope="row">TILDE (Ours)</th>
+                  <td>0.88B</td>
+                  <td><strong>40.3</strong> <span class="delta">(+30.6)</span></td>
+                  <td><strong>77.8</strong> <span class="delta">(+36.1)</span></td>
+                  <td><strong>42.5</strong> <span class="delta">(+32.5)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fnote">
+            Starting from X-VLA without action pretraining (w/o PT), TILDE improves performance scores by +30.6, +36.1,
+            and +32.5 across the three real-world tasks—outperforming the X-VLA variant pretrained on over 200K episodes
+            on every task.
+          </p>
         </div>
-        <div class="content result-conclusion">
-          <p>Action-space supervision allows heterogeneous teacher and student architectures. Distilling from
-            π<sub>0.5</sub> into a SmolVLA student without action pretraining improves success on all four LIBERO
-            suites. On the long-horizon LIBERO-10 suite, success rises from 64.6% to 79.6%, while the
-            four-suite average rises from 81.2% to 89.6%.</p>
+
+        <!-- LIBERO SmolVLA -->
+        <div class="ftile">
+          <div class="table-scroll" role="region" aria-label="Cross-architecture distillation on LIBERO with SmolVLA"
+            tabindex="0">
+            <table class="ftable">
+              <caption>LIBERO Cross-architecture Transfer to SmolVLA</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col">Params</th>
+                  <th scope="col">Spatial</th>
+                  <th scope="col">Object</th>
+                  <th scope="col">Goal</th>
+                  <th scope="col">LIBERO-10</th>
+                  <th scope="col">Avg.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-ref">
+                  <th scope="row">π<sub>0.5</sub> (Teacher)</th>
+                  <td>3.4B</td>
+                  <td>98.8</td>
+                  <td>98.2</td>
+                  <td>98.0</td>
+                  <td>92.4</td>
+                  <td>96.9</td>
+                </tr>
+                <tr>
+                  <th scope="row">SmolVLA w/o PT</th>
+                  <td>0.45B</td>
+                  <td>81.4</td>
+                  <td>94.4</td>
+                  <td>84.2</td>
+                  <td>64.6</td>
+                  <td>81.2</td>
+                </tr>
+                <tr>
+                  <th scope="row">Offline Distill</th>
+                  <td>0.45B</td>
+                  <td>85.2</td>
+                  <td>96.4</td>
+                  <td>88.4</td>
+                  <td>63.8</td>
+                  <td>83.5</td>
+                </tr>
+                <tr class="row-ours">
+                  <th scope="row">TILDE (Ours)</th>
+                  <td>0.45B</td>
+                  <td><strong>88.0</strong></td>
+                  <td><strong>96.6</strong></td>
+                  <td><strong>94.0</strong></td>
+                  <td><strong>79.6</strong></td>
+                  <td><strong>89.6</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fnote">
+            Distilling from π<sub>0.5</sub> into a 0.45B SmolVLA student without action pretraining improves success on
+            all four LIBERO suites. On the long-horizon LIBERO-10 suite, success rises from 64.6% to 79.6%, while the
+            four-suite average rises from 81.2% to 89.6%.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- Reserved for the BibTeX citation. -->
-    <section class="section" id="BibTeX">
-      <div class="container is-max-desktop">
-        <div class="citation-header">
-          <h2 class="title is-3">Citation</h2>
-          <button class="copy-citation-button" type="button" data-copy-target="citation-bibtex"
-            aria-label="Copy BibTeX citation">Copy</button>
+    <!-- EXECUTION MANAGER VALIDATION -->
+    <section class="sec" id="execution-manager">
+      <div class="wrap-copy story-head">
+        <h2 class="hx rv">Execution Manager Validation</h2>
+        <p class="lede rv">
+          Evaluated on 200 LIBERO-10 rollouts with a fixed SmolVLA student against simulator ground truth. <b>The
+            execution manager flags nearly all failures while triggering takeover at the exact moment that yields the
+            strongest downstream distillation.</b>
+        </p>
+      </div>
+
+      <!-- Table 7: Failure Detection Metrics -->
+      <div class="wrap-mid sub-block rv">
+        <div class="em-stats">
+          <article class="em-tile">
+            <span class="em-k">Precision</span>
+            <strong class="em-v">91.2%</strong>
+            <p>Only 12 / 136 predicted failures are unnecessary interventions.</p>
+          </article>
+          <article class="em-tile">
+            <span class="em-k">Recall</span>
+            <strong class="em-v is-blue">99.2%</strong>
+            <p>124 of 125 failed episodes detected; just 1 missed failure.</p>
+          </article>
+          <article class="em-tile">
+            <span class="em-k">F1 Score</span>
+            <strong class="em-v">95.0%</strong>
+            <p>Balances high failure coverage with a low false-positive takeover rate.</p>
+          </article>
         </div>
-        <pre><code id="citation-bibtex">@article{lu2026tilde,
-title={TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models}, 
-author={Yuxiang Lu and Yantong Liu and Jinghua Hou and Xueli Sun and Ruihua Han and Zhe Liu and Hengshuang Zhao},
-year={2026},
-journal={arXiv preprint arXiv:2610.25376},
-}</code></pre>
-        <p class="copy-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Table 8: Intervention Timing Analysis -->
+      <div class="wrap-mid sub-block rv">
+        <div class="ftile ftile-on-page">
+          <div class="timing-head">
+            <div>
+              <h4>Effect of Intervention Timing on Recovery &amp; Downstream Distillation</h4>
+              <p class="timing-sub">Distill SR (%) on LIBERO-10</p>
+            </div>
+          </div>
+
+          <div class="cx timing-chart" data-chart="timing" role="img"
+            aria-label="Comparison of downstream distillation success rate across intervention timing strategies on LIBERO-10, peaking at 80.8% for AutoDAgger's adaptive timing s_AD.">
+          </div>
+
+          <div class="table-scroll" role="region" aria-label="Effect of intervention timing on LIBERO-10" tabindex="0">
+            <table class="ftable">
+              <thead>
+                <tr>
+                  <th scope="col">Intervention Step</th>
+                  <th scope="col">Recovery SR (%)</th>
+                  <th scope="col">Distill SR (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Offline Distill</th>
+                  <td>–</td>
+                  <td>71.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">s<sub>AD</sub> − 50 <span>Earlier takeover</span></th>
+                  <td>106/136 (77.9)</td>
+                  <td>75.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">s<sub>AD</sub> − 20</th>
+                  <td>74/136 (54.4)</td>
+                  <td>79.0</td>
+                </tr>
+                <tr class="row-ours">
+                  <th scope="row">s<sub>AD</sub> (AutoDAgger)</th>
+                  <td>75/136 (55.1)</td>
+                  <td><strong>80.8</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">s<sub>AD</sub> + 20</th>
+                  <td>69/136 (50.7)</td>
+                  <td>79.2</td>
+                </tr>
+                <tr>
+                  <th scope="row">s<sub>AD</sub> + 50 <span>Delayed takeover</span></th>
+                  <td>58/135 (43.0)</td>
+                  <td>76.2</td>
+                </tr>
+                <tr class="row-group-start">
+                  <th scope="row">Fixed 50</th>
+                  <td>166/200 (83.0)</td>
+                  <td>77.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fixed 100</th>
+                  <td>137/199 (68.8)</td>
+                  <td>73.2</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fixed 200</th>
+                  <td>59/141 (41.8)</td>
+                  <td>73.8</td>
+                </tr>
+                <tr>
+                  <th scope="row">Random (0, 520)</th>
+                  <td>68/153 (44.4)</td>
+                  <td>77.2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fnote">
+            Higher collection recovery rate does not automatically yield better distillation. Earlier takeover (e.g.,
+            Fixed 50 or s<sub>AD</sub> − 50) collects trajectories resembling offline demos with limited corrective
+            value, while delayed takeover allows errors to escalate into irrecoverable states. AutoDAgger's adaptive
+            timing s<sub>AD</sub> achieves the highest distilled student performance (<b>80.8%</b>) under an equal
+            50-episode training budget.
+          </p>
+        </div>
       </div>
     </section>
+
+    <!-- CITATION -->
+    <section class="sec band paper" id="cite">
+      <div class="wrap">
+        <h2 class="hl-head cite-head rv">Citation</h2>
+        <div class="bib rv">
+          <div class="bib-head">
+            <span>BibTeX</span>
+            <button class="copybtn" id="bibCopy" type="button">Copy</button>
+          </div>
+          <pre id="bibText">@article{lu2026tilde,
+  title   = {TILDE: Teacher-in-the-Loop Distillation from Embodied Foundation Models},
+  author  = {Yuxiang Lu and Yantong Liu and Jinghua Hou and Xueli Sun and Ruihua Han and Zhe Liu and Hengshuang Zhao},
+  journal = {arXiv preprint arXiv:2610.25376},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <footer class="footer">
-    <div class="container is-max-desktop content has-text-centered">
-      <p>This page uses the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank"
-          rel="noopener noreferrer">Academic Project Page Template</a>, adopted from <a href="https://nerfies.github.io"
-          target="_blank" rel="noopener noreferrer">Nerfies</a>.</p>
-      <p>The website is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank"
-          rel="license noopener noreferrer">Creative Commons Attribution-ShareAlike 4.0 International</a>.</p>
-    </div>
-  </footer>
+  <!-- FULL-SCREEN FILM DIALOG -->
+  <dialog class="film" id="film" aria-label="TILDE overview film">
+    <button class="film-x" id="filmX" type="button" aria-label="Close the film">
+      <svg viewBox="0 0 14 14" aria-hidden="true">
+        <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+    <video id="filmV" controls playsinline preload="none" poster="static/images/posters/demo.jpg"
+      data-src="static/videos/Demo.mp4"></video>
+  </dialog>
+
 </body>
 
 </html>
