@@ -1,0 +1,6 @@
+[submodule "piper-aio"]
+	path = piper-aio
+	url = https://github.com/innovator-zero/piper-aio.git
+[submodule "robometer"]
+	path = robometer
+	url = https://github.com/innovator-zero/robometer.git
